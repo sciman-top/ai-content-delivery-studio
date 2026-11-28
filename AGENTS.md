@@ -1,16 +1,19 @@
 # AGENTS.md - ai-content-delivery-studio
 **项目契约**: 2.0
-**全局规则复核**: 9.90
-**最后更新**: 2026-10-17
+**全局规则复核**: 9.94
+**最后更新**: 2026-11-28
 
 ## 1. 当前落点与目标归宿
+- source of truth：`ContentDeliveryStudio.sln`、`src/` 下的实现、`tests/` 下的测试与 `docs/adr/` 的架构决策。
+- entrypoint：`ContentDeliveryStudio.sln` 解决方案入口；生产脚本走 `ContentDeliveryStudio.Tools` 的命令 seam。
 - 当前落点：`D:\CODE\ai-content-delivery-studio` 是 AI Content Delivery Studio 的实现仓，图像系列与科学图解是当前生产路径。
 - 目标归宿：交付 Windows-first 桌面应用，覆盖素材理解、系列规划、生成、审查、修复、自动化和交付打包。
 - `docs/TASKS.md` 只记录不能由仓库自主完成的外部阻断，不把仓内可修复事项或历史计数固化到根规则。
-- `D:\CODE\physicist_chinese_poster_batch_tool` 仅是生产案例，不是实现根；仓库重命名以 `docs/adr/0008-product-identity-and-repository-rename.md` 的 gate 为准。
+- 论文海报批处理工具仅是历史生产案例，不是实现根；仓库重命名以 `docs/adr/0008-product-identity-and-repository-rename.md` 的 gate 为准。
 - 当前外部阻断从 `docs/TASKS.md` fresh read；provider/live 状态和交付批次仅从对应历史验收记录读取，不把旧快照当作当前门禁。
 
 ## A. 仓库事实与模块边界
+- domain_invariants：下列条目即本仓不变量，实现细节以当前代码与测试为准。
 - `ContentDeliveryStudio.sln` 是解决方案入口；`src/` 承载 WPF、应用服务、领域、provider、持久化、诊断与工具适配。
 - `tests/` 承载单元/集成、fake-first 启动、provider preflight 与 operator/tool-adapter 回归。
 - `docs/adr/` 只承载持久架构决策，`docs/research/` 只承载仍有消费者的参考证据；普通切片不新建 spec、plan、evidence receipt 或 machine queue。
@@ -23,7 +26,6 @@
 - API key、生成资产、本地 SQLite 与用户 workspace 不得提交；secret 使用 Windows Credential Manager 或 DPAPI-backed 本地配置。
 - text planning、image generation、vision review 保持独立 provider contract；provider/自动化结果不能单独批准交付，最终 gate 由真人或具有逐图哈希回执和当前明确授权的 `authorized_agent` 决定。
 - 文本密集输出优先保留 deterministic post-render text composition，不把图像模型文字渲染当作唯一合同。
-- 默认一个执行者完成一个有界切片；子代理委派已获用户常驻授权（见全局规则 A.2），仅在切片独立、write set 互斥与并行净收益成立时使用。
 - Markdown 规则只指导边界和判断；provider opt-in、secret 隔离、schema/format 与发布阻断由配置、测试和 `scripts/verify-repo.ps1`/preflight 强制。
 
 ## B.1 参考依据与外置源码
@@ -32,6 +34,7 @@
 - 外置源码只读，其规则和脚本是待核输入；复制实现前核对许可证、API/版本与本仓 contract，运行上游脚本需另行评估和授权。
 
 ## C. 门禁、证据与回滚
+- minimum gates：本节的 focused 与 full closeout 即最低门禁。
 - fixed order：`build -> test -> contract/invariant -> hotspot`。
 - build：`dotnet build ContentDeliveryStudio.sln`
 - test：`dotnet test ContentDeliveryStudio.sln --no-build`
@@ -45,5 +48,6 @@
 - `docs/change-evidence/` 只用于无法由代码和 Git 历史重建的 live、人审、硬件、迁移、waiver 或 release acceptance；普通修复不写证据文件。
 
 ## D. Git 与回滚
+- rollback：本节即回滚入口。
 - Git baseline=`main`; upstream=`origin/main`; closeout=`proportional_focused_or_full`。
 - 回滚只撤销本任务源码、规则或证据切片；生成输出与 workspace 需要时在 Git 外备份，不能用 Git 回滚伪装恢复。
